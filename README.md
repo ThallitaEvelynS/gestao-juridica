@@ -5,7 +5,7 @@ Aplicação web full stack desenvolvida em **Java 17** e **Spring Boot** para es
 ---
 
 ## Demonstração em Vídeo
-> **Observação:** Este vídeo curto demonstra um fluxo rápido utilizando o perfil **Master** (login no sistema, consulta com filtro por status e anexação de documentos). As demais funcionalidades — como o acesso com perfil **Comum**, cadastro completo com busca de CEP e bloqueio de regras de negócio — estão ilustradas nas telas abaixo.
+> **Observação:** Este vídeo curto demonstra um fluxo rápido utilizando o perfil **Master** (login no sistema, consulta com filtro por status e anexação de documentos). As demais funcionalidades — como cadastro completo com busca de CEP e bloqueio de regras de negócio — estão ilustradas no campo "Telas do Sistema" mais abaixo.
 
 https://github.com/user-attachments/assets/acec35f1-9ffa-4989-b299-697a87a8d523
 
