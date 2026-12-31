@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes do Processo - Gestão Jurídica</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="navbar">
+    <a th:href="@{/processos}" class="navbar-marca">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M5 7l-3 7h6l-3-7z"/>
+            <path d="M19 7l-3 7h6l-3-7z"/>
+            <path d="M8 21h8"/>
+        </svg>
+        <span class="navbar-titulo-principal">Escritório Jurídico</span>
+        <span class="navbar-divisor"></span>
+        <span class="navbar-subtitulo">Triagem de Processos</span>
+    </a>
+
+    <div class="navbar-usuario">
+        <span class="usuario-email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <span th:text="${usuarioEmail}">usuario@gmail.com</span>
+        </span>
+        <span class="navbar-divisor"></span>
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn-sair-icone" title="Sair do sistema">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div th:if="${mensagemSucesso}" class="alerta alerta-sucesso" th:text="${mensagemSucesso}"></div>
+    <div th:if="${mensagemErro}" class="alerta alerta-erro" th:text="${mensagemErro}"></div>
+
+    <div class="cabecalho-pagina">
+        <div>
+            <h2 th:text="${processo.numeroProtocolo + ' - ' + processo.tituloAcao}">PROT-2026-0000</h2>
+            <small style="color: #64748B;">
+                Capturado em <span th:text="${#temporals.format(processo.dataCaptura, 'dd/MM/yyyy HH:mm:ss')}"></span>
+                por <strong th:text="${processo.criadoPor}"></strong>
+            </small>
+        </div>
+        <a th:href="@{/processos}" class="btn btn-neutro">Voltar para Lista</a>
+    </div>
+
+    <div class="card">
+        <div class="form-linha">
+            <div class="form-grupo">
+                <strong>Cliente:</strong> <span th:text="${processo.nomeCliente}"></span><br>
+                <strong>CPF:</strong> <span th:text="${processo.cpfCliente}"></span><br>
+                <strong>Comarca / Vara:</strong> <span th:text="${processo.comarca}"></span>
+            </div>
+            <div class="form-grupo">
+                <strong>Endereço / Localização:</strong><br>
+                <span th:text="${(processo.logradouro ?: '') + ' ' + (processo.bairro ?: '')}"></span><br>
+                <span th:text="${(processo.cidade ?: '') + ' - ' + (processo.uf ?: '') + ' (CEP: ' + (processo.cep ?: '-') + ')'}"></span>
+            </div>
+        </div>
+
+        <p style="margin-top: 8px;"><strong>Observações:</strong> <span th:text="${processo.descricao ?: 'Sem observações.'}"></span></p>
+
+        <hr style="margin: 18px 0; border: none; border-top: 1px solid #E2E8F0;">
+
+        <form th:action="@{/processos/{id}/status(id=${processo.id})}" method="post" class="acoes-inline" style="flex-wrap: wrap;">
+            <label for="novoStatus" style="margin-bottom: 0;">Status Atual:</label>
+            <select id="novoStatus" name="novoStatus" style="width: 250px;">
+                <option th:each="st : ${todosStatus}"
+                        th:value="${st}"
+                        th:text="${st.descricao}"
+                        th:selected="${st == processo.status}">
+                </option>
+            </select>
+            <button type="submit" class="btn btn-azul btn-pequeno">Atualizar Status</button>
+            <small th:if="${!isMaster}" style="color: #64748B;">(Apenas perfil MASTER pode marcar como Concluído)</small>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 14px; color: #0F172A;">Documentos Anexados</h3>
+
+        <form th:action="@{/documentos/anexar/{id}(id=${processo.id})}"
+              method="post"
+              enctype="multipart/form-data"
+              style="background-color: #F8FAFC; padding: 16px; border: 1px solid #E2E8F0; border-radius: 8px; margin-bottom: 18px;">
+
+            <div class="form-linha" style="align-items: flex-end;">
+                <div class="form-grupo" style="margin-bottom: 0;">
+                    <label for="tipoDocumento">Tipo do Documento</label>
+                    <select id="tipoDocumento" name="tipoDocumento" required>
+                        <option th:each="tipo : ${tiposDocumento}"
+                                th:value="${tipo}"
+                                th:text="${tipo.descricao}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-grupo" style="margin-bottom: 0;">
+                    <label for="arquivo">Selecionar Arquivo (PDF, JPG, PNG - máx. 10MB)</label>
+                    <input type="file" id="arquivo" name="arquivo" required>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-verde">+ Anexar Documento</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Nome do Arquivo</th>
+                    <th>Enviado por</th>
+                    <th>Data / Hora</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(documentos)}">
+                    <td colspan="5" style="text-align: center; color: #64748B;">Nenhum documento anexado a este processo.</td>
+                </tr>
+                <tr th:each="doc : ${documentos}">
+                    <td class="sem-quebra"><strong th:text="${doc.tipoDocumento.descricao}">RG / CPF</strong></td>
+                    <td th:text="${doc.nomeOriginal}">documento.pdf</td>
+                    <td th:text="${doc.enviadoPor}">usuario@gmail.com</td>
+                    <td class="sem-quebra" th:text="${#temporals.format(doc.dataEnvio, 'dd/MM/yyyy HH:mm')}">31/12/2026 12:00</td>
+                    <td>
+                        <div class="acoes-inline">
+                            <a th:href="@{/documentos/baixar/{id}(id=${doc.id})}" class="btn btn-verde btn-pequeno">Baixar</a>
+                            <form th:if="${isMaster}"
+                                  th:action="@{/documentos/excluir/{id}(id=${doc.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Excluir este documento?');">
+                                <button type="submit" class="btn btn-vermelho btn-pequeno">Excluir</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

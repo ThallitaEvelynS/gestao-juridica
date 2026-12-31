@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Processos - Gestão Jurídica</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="navbar">
+    <a th:href="@{/processos}" class="navbar-marca">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M5 7l-3 7h6l-3-7z"/>
+            <path d="M19 7l-3 7h6l-3-7z"/>
+            <path d="M8 21h8"/>
+        </svg>
+        <span class="navbar-titulo-principal">Escritório Jurídico</span>
+        <span class="navbar-divisor"></span>
+        <span class="navbar-subtitulo">Triagem de Processos</span>
+    </a>
+
+    <div class="navbar-usuario">
+        <span class="usuario-email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <span th:text="${usuarioEmail}">master@gmail.com</span>
+        </span>
+        <span class="navbar-divisor"></span>
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn-sair-icone" title="Sair do sistema">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+
+    <div th:if="${mensagemSucesso}" class="alerta alerta-sucesso" th:text="${mensagemSucesso}"></div>
+    <div th:if="${mensagemErro}" class="alerta alerta-erro" th:text="${mensagemErro}"></div>
+
+    <div th:if="${isMaster}" class="painel-master">
+        <div class="painel-master-info">
+            <span class="icone-check-master">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </span>
+            <div>
+                <strong>Painel de Testes (Modo MASTER):</strong>
+                <span>Atalhos exclusivos para validação do desenvolvedor</span>
+            </div>
+        </div>
+        <div class="acoes-inline">
+            <form th:action="@{/master/popular-teste}" method="post">
+                <button type="submit" class="btn btn-verde btn-pequeno">+ Gerar 2 Processos Teste</button>
+            </form>
+            <form th:action="@{/master/limpar-tudo}" method="post"
+                  onsubmit="return confirm('Tem certeza que deseja apagar TODOS os processos?');">
+                <button type="submit" class="btn btn-vermelho btn-pequeno">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6"/>
+                        <path d="M14 11v6"/>
+                    </svg>
+                    Limpar Base Teste
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="cabecalho-pagina">
+        <h2>Processos Cadastrados</h2>
+        <a th:href="@{/processos/novo}" class="btn btn-azul">+ Novo Processo</a>
+    </div>
+
+    <div class="card" style="padding: 14px 20px;">
+        <form th:action="@{/processos}" method="get" class="barra-filtro">
+            <label for="status">Filtrar por Status:</label>
+            <select id="status" name="status" style="width: 240px;">
+                <option value="">Todos os status</option>
+                <option th:each="st : ${todosStatus}"
+                        th:value="${st}"
+                        th:text="${st.descricao}"
+                        th:selected="${st == statusSelecionado}">
+                </option>
+            </select>
+            <button type="submit" class="btn btn-azul btn-pequeno">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                Filtrar
+            </button>
+            <a th:href="@{/processos}" class="btn btn-neutro btn-pequeno">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                Limpar
+            </a>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Protocolo</th>
+                    <th>Cliente / CPF</th>
+                    <th>Ação</th>
+                    <th>Comarca / Local</th>
+                    <th>Status</th>
+                    <th>Data Captura</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(processos)}">
+                    <td colspan="7" style="text-align: center; color: #64748B;">Nenhum processo encontrado.</td>
+                </tr>
+                <tr th:each="proc : ${processos}">
+                    <td class="sem-quebra"><strong th:text="${proc.numeroProtocolo}">PROT-2026-1304</strong></td>
+                    <td>
+                        <span th:text="${proc.nomeCliente}">Nome</span>
+                        <span class="texto-secundario" th:text="${proc.cpfCliente}">000.000.000-00</span>
+                    </td>
+                    <td th:text="${proc.tituloAcao}">Título</td>
+                    <td>
+                        <span th:text="${proc.comarca}">Comarca</span>
+                        <span class="texto-secundario" th:if="${proc.cidade != null and !proc.cidade.isEmpty()}"
+                              th:text="${proc.cidade + ' - ' + proc.uf}"></span>
+                    </td>
+                    <td class="sem-quebra">
+                        <span class="status-badge"
+                              th:classappend="${proc.status.name() == 'TRIAGEM'} ? ' status-triagem' :
+                                              (${proc.status.name() == 'AGUARDANDO_DOCUMENTO'} ? ' status-aguardando' :
+                                              (${proc.status.name() == 'EM_ANDAMENTO'} ? ' status-andamento' : ' status-concluido'))">
+                            <span class="status-dot"></span>
+                            <span th:text="${proc.status.descricao}">Em Triagem</span>
+                        </span>
+                    </td>
+                    <td class="sem-quebra" th:text="${#temporals.format(proc.dataCaptura, 'dd/MM/yyyy HH:mm')}">31/12/2026 12:28</td>
+                    <td>
+                        <div class="acoes-inline">
+                            <a th:href="@{/processos/{id}(id=${proc.id})}" class="btn btn-azul btn-pequeno">Abrir / Anexos</a>
+                            <form th:if="${isMaster}"
+                                  th:action="@{/master/processos/{id}/excluir(id=${proc.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Excluir este processo definitivamente?');">
+                                <button type="submit" class="btn btn-vermelho btn-pequeno">Excluir</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

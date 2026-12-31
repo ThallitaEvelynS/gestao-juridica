@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Gestão Jurídica</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="login-box">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M5 7l-3 7h6l-3-7z"/>
+            <path d="M19 7l-3 7h6l-3-7z"/>
+            <path d="M8 21h8"/>
+        </svg>
+        <h2 style="color: #0F172A;">Escritório Jurídico</h2>
+    </div>
+    <p style="font-size: 14px; color: #64748B; margin-bottom: 20px;">Triagem de Processos — Acesso ao sistema</p>
+
+    <div th:if="${param.error}" class="alerta alerta-erro">
+        E-mail ou senha inválidos. Tente novamente.
+    </div>
+
+    <div th:if="${param.logout}" class="alerta alerta-sucesso">
+        Você saiu do sistema com segurança.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-grupo">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" placeholder="ex: usuariocomum@gmail.com" required>
+        </div>
+
+        <div class="form-grupo">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+        </div>
+
+        <button type="submit" class="btn btn-azul" style="width: 100%; margin-top: 6px;">Entrar</button>
+    </form>
+
+    <div class="login-dica">
+        <strong>Contas de teste disponíveis:</strong><br>
+        Comum: <code>usuariocomum@gmail.com</code> | Senha: <code>1</code><br>
+        Master: <code>master@gmail.com</code> | Senha: <code>1</code>
+    </div>
+</div>
+
+</body>
+</html>

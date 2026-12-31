@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo Processo - Gestão Jurídica</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="navbar">
+    <a th:href="@{/processos}" class="navbar-marca">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M5 7l-3 7h6l-3-7z"/>
+            <path d="M19 7l-3 7h6l-3-7z"/>
+            <path d="M8 21h8"/>
+        </svg>
+        <span class="navbar-titulo-principal">Escritório Jurídico</span>
+        <span class="navbar-divisor"></span>
+        <span class="navbar-subtitulo">Triagem de Processos</span>
+    </a>
+
+    <div class="navbar-usuario">
+        <span class="usuario-email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <span th:text="${usuarioEmail}">usuario@gmail.com</span>
+        </span>
+        <span class="navbar-divisor"></span>
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn-sair-icone" title="Sair do sistema">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="cabecalho-pagina">
+        <h2>Cadastrar Novo Processo</h2>
+        <a th:href="@{/processos}" class="btn btn-neutro">Voltar</a>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/processos/salvar}" th:object="${processo}" method="post">
+
+            <h3 style="margin-bottom: 14px; color: #0F172A;">Dados do Cliente e Ação</h3>
+
+            <div class="form-linha">
+                <div class="form-grupo">
+                    <label for="nomeCliente">Nome do Cliente *</label>
+                    <input type="text" id="nomeCliente" th:field="*{nomeCliente}" placeholder="Ex: Maria da Silva">
+                    <div class="texto-erro" th:if="${#fields.hasErrors('nomeCliente')}" th:errors="*{nomeCliente}"></div>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="cpfCliente">CPF do Cliente *</label>
+                    <input type="text" id="cpfCliente" th:field="*{cpfCliente}" placeholder="000.000.000-00">
+                    <div class="texto-erro" th:if="${#fields.hasErrors('cpfCliente')}" th:errors="*{cpfCliente}"></div>
+                </div>
+            </div>
+
+            <div class="form-linha">
+                <div class="form-grupo">
+                    <label for="tituloAcao">Título / Tipo da Ação *</label>
+                    <input type="text" id="tituloAcao" th:field="*{tituloAcao}" placeholder="Ex: Ação de Indenização">
+                    <div class="texto-erro" th:if="${#fields.hasErrors('tituloAcao')}" th:errors="*{tituloAcao}"></div>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="comarca">Comarca / Vara *</label>
+                    <input type="text" id="comarca" th:field="*{comarca}" placeholder="Ex: 2ª Vara Cível de Teresina">
+                    <div class="texto-erro" th:if="${#fields.hasErrors('comarca')}" th:errors="*{comarca}"></div>
+                </div>
+            </div>
+
+            <div class="form-grupo">
+                <label for="descricao">Resumo / Observações da Triagem</label>
+                <textarea id="descricao" th:field="*{descricao}" rows="3" placeholder="Detalhes iniciais do caso..."></textarea>
+            </div>
+
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #E2E8F0;">
+            <h3 style="margin-bottom: 14px; color: #0F172A;">Localização do Cliente (Consulta Gratuita por CEP)</h3>
+
+            <div class="form-linha">
+                <div class="form-grupo" style="max-width: 240px;">
+                    <label for="cep">CEP</label>
+                    <div class="acoes-inline">
+                        <input type="text" id="cep" th:field="*{cep}" placeholder="00000-000">
+                        <button type="button" class="btn btn-azul btn-pequeno" onclick="buscarCep()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="logradouro">Logradouro (Rua / Av.)</label>
+                    <input type="text" id="logradouro" th:field="*{logradouro}">
+                </div>
+            </div>
+
+            <div class="form-linha">
+                <div class="form-grupo">
+                    <label for="bairro">Bairro</label>
+                    <input type="text" id="bairro" th:field="*{bairro}">
+                </div>
+
+                <div class="form-grupo">
+                    <label for="cidade">Cidade</label>
+                    <input type="text" id="cidade" th:field="*{cidade}">
+                </div>
+
+                <div class="form-grupo" style="max-width: 100px;">
+                    <label for="uf">UF</label>
+                    <input type="text" id="uf" th:field="*{uf}" maxlength="2">
+                </div>
+            </div>
+
+            <div class="acoes-inline" style="margin-top: 20px;">
+                <button type="submit" class="btn btn-verde">Salvar e Gerar Protocolo</button>
+                <a th:href="@{/processos}" class="btn btn-vermelho">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function buscarCep() {
+        const cepInput = document.getElementById('cep').value.replace(/\D/g, '');
+        if (cepInput.length !== 8) {
+            alert('Digite um CEP válido com 8 números.');
+            return;
+        }
+        fetch('https://viacep.com.br/ws/' + cepInput + '/json/')
+            .then(res => res.json())
+            .then(dados => {
+                if (dados.erro) {
+                    alert('CEP não encontrado.');
+                    return;
+                }
+                document.getElementById('logradouro').value = dados.logradouro || '';
+                document.getElementById('bairro').value = dados.bairro || '';
+                document.getElementById('cidade').value = dados.localidade || '';
+                document.getElementById('uf').value = dados.uf || '';
+            })
+            .catch(() => alert('Não foi possível consultar o CEP no momento.'));
+    }
+</script>
+
+</body>
+</html>
