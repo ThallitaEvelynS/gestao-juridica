@@ -5,7 +5,7 @@ Aplicação web full stack desenvolvida em **Java 17** e **Spring Boot** para es
 ---
 
 ## Demonstração em Vídeo
-
+> **Observação:** Este vídeo curto demonstra um fluxo rápido utilizando o perfil **Master** (login no sistema, consulta com filtro por status e anexação de documentos). As demais funcionalidades — como o acesso com perfil **Comum**, cadastro completo com busca de CEP e bloqueio de regras de negócio — estão ilustradas nas telas abaixo.
 https://github.com/user-attachments/assets/acec35f1-9ffa-4989-b299-697a87a8d523
 
 ---
@@ -34,19 +34,19 @@ https://github.com/user-attachments/assets/acec35f1-9ffa-4989-b299-697a87a8d523
 ## Telas do Sistema
 
 ### 1. Tela de Login
-![Tela de Login](docs/prints/01-login.png)
+![Tela de Login](docs/prints/01-login.jpeg)
 
 ### 2. Listagem de Processos e Painel Master
-![Lista de Processos](docs/prints/02-lista-processos.png)
+![Lista de Processos](docs/prints/02-lista-processos.jpeg)
 
 ### 3. Cadastro de Novo Processo (com Busca de CEP)
-![Novo Processo](docs/prints/03-novo-processo.png)
+![Novo Processo](docs/prints/03-cadastro-processo.jpeg)
 
 ### 4. Detalhes do Processo e Anexação de Documentos
-![Detalhes e Anexos](docs/prints/04-detalhes-anexos.png)
+![Detalhes e Anexos](docs/prints/04-detalhes-anexos.jpeg)
 
 ### 5. Validação de Regra de Negócio e Exceções
-![Validação de Erro](docs/prints/05-validacao-erro.png)
+![Validação de Erro](docs/prints/05-validacao-erro.jpeg)
 
 ---
 
